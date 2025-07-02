@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { runCode } from "../utils/runCode";
 
 export default function Playground() {
@@ -9,6 +9,16 @@ export default function Playground() {
     const result = await runCode(code);
     setOutput(result);
   };
+
+  // 👇 Auto-load code from localStorage and run
+  useEffect(() => {
+    const storedCode = localStorage.getItem("selectedAuraCode");
+    if (storedCode) {
+      setCode(storedCode);
+      localStorage.removeItem("selectedAuraCode");
+      runCode(storedCode).then(setOutput); // Run and show output
+    }
+  }, []);
 
   return (
     <main className="min-h-screen bg-[#0f0c29] text-white py-10 px-4 md:px-12 font-sans">

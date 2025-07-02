@@ -1,9 +1,241 @@
+import { useState } from "react";
 import { useRouter } from "next/router";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
+const programs = [
+  {
+    title: "Print Hello World",
+    code: `print "Hello World"`,
+    output: `Hello World`,
+  },
+  {
+    title: "Addition of Two Numbers",
+    code: `let x = 5
+let y = 10
+let sum = x + y
+print sum`,
+    output: `15`,
+  },
+  {
+    title: "Ask User Name",
+    code: `let name = ask "What is your name?"
+print "Hello " + name`,
+    output: `Hello <user input>`,
+  },
+  {
+    title: "If-Else Example",
+    code: `let age = 18
+if age >= 18
+  print "You are an adult"
+else
+  print "You are a minor"
+end`,
+    output: `You are an adult`,
+  },
+  {
+    title: "While Loop Example",
+    code: `let i = 1
+while i <= 5
+  print i
+  let i = i + 1
+end`,
+    output: `1\n2\n3\n4\n5`,
+  },
+  {
+    title: "Simple Function",
+    code: `define greet name
+  print "Hello " + name
+end
+
+greet "Aura"`,
+    output: `Hello Aura`,
+  },
+  {
+    title: "Function with Default Value",
+    code: `define welcome name "Guest"
+  print "Welcome " + name
+end
+
+welcome
+welcome "Arun"`,
+    output: `Welcome Guest\nWelcome Arun`,
+  },
+  {
+    title: "Function Return Value",
+    code: `define square n
+  return n * n
+end
+
+let result = square 6
+print result`,
+    output: `36`,
+  },
+  {
+    title: "Ask User Age and Validate",
+    code: `let age = ask "Enter your age:"
+if age >= 18
+  print "Eligible"
+else
+  print "Not eligible"
+end`,
+    output: `Eligible or Not eligible (based on input)`,
+  },
+  {
+    title: "String Concatenation",
+    code: `let first = "Arun"
+let last = "Both"
+print first + " " + last`,
+    output: `Arun Both`,
+  },
+  {
+    title: "Class with Method",
+    code: `class Person
+  init name
+    this.name = name
+  end
+
+  define greet
+    print "Hi " + this.name
+  end
+end
+
+let p = Person("Aura")
+p.greet`,
+    output: `Hi Aura`,
+  },
+  {
+    title: "Multiple Method Calls",
+    code: `class Calc
+  define double x
+    return x * 2
+  end
+
+  define triple x
+    return x * 3
+  end
+end
+
+let c = Calc()
+print c.double(4)
+print c.triple(3)`,
+    output: `8\n9`,
+  },
+  {
+    title: "Nested If Example",
+    code: `let marks = 85
+if marks >= 60
+  if marks >= 90
+    print "Excellent"
+  else
+    print "Good"
+  end
+else
+  print "Fail"
+end`,
+    output: `Good`,
+  },
+  {
+    title: "Factorial Using While Loop",
+    code: `let n = 5
+let fact = 1
+while n > 0
+  let fact = fact * n
+  let n = n - 1
+end
+print fact`,
+    output: `120`,
+  },
+  {
+    title: "Function Calling Function",
+    code: `define add a b
+  return a + b
+end
+
+define calc
+  return add(4, 6)
+end
+
+print calc()`,
+    output: `10`,
+  },
+  {
+    title: "Use of `this` and Assignment",
+    code: `class Counter
+  init
+    this.count = 0
+  end
+
+  define inc
+    this.count = this.count + 1
+  end
+
+  define show
+    print this.count
+  end
+end
+
+let c = Counter()
+c.inc
+c.inc
+c.show`,
+    output: `2`,
+  },
+  {
+    title: "Check Even or Odd",
+    code: `let n = 7
+if n % 2 == 0
+  print "Even"
+else
+  print "Odd"
+end`,
+    output: `Odd`,
+  },
+  {
+    title: "Simple Calculator",
+    code: `define calc a b op
+  if op == "+"
+    return a + b
+  else
+    return a - b
+  end
+end
+
+print calc(10, 4, "+")
+print calc(10, 4, "-")`,
+    output: `14\n6`,
+  },
+  {
+    title: "Ask Name & Greet with Function",
+    code: `define greet name
+  print "Namaste " + name
+end
+
+let user = ask "Enter name:"
+greet user`,
+    output: `Namaste <user input>`,
+  },
+  {
+    title: "Fibonacci First 5 Numbers",
+    code: `let a = 0
+let b = 1
+let count = 5
+
+while count > 0
+  print a
+  let temp = a + b
+  let a = b
+  let b = temp
+  let count = count - 1
+end`,
+    output: `0\n1\n1\n2\n3`,
+  },
+];
+
+
 export default function Home() {
   const router = useRouter();
+  const [selectedProgram, setSelectedProgram] = useState<number | null>(null);
 
   return (
     <div className="bg-white text-gray-900">
@@ -34,6 +266,17 @@ export default function Home() {
             className="mt-8 px-6 py-3 bg-white text-gray-800 font-medium rounded-full hover:bg-gray-200 transition"
           >
             Try Aura Now →
+          </button>
+
+          {/* View Programs Button */}
+          <button
+            onClick={() => {
+              const section = document.getElementById("programs-section");
+              section?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="mt-4 px-5 py-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition"
+          >
+            View Programs →
           </button>
         </motion.div>
       </section>
@@ -67,7 +310,7 @@ export default function Home() {
         <h2 className="text-4xl font-bold mb-12">Core Features</h2>
         <div className="grid md:grid-cols-4 gap-8 max-w-6xl mx-auto">
           {[
-            ["🔤 Clean Syntax", "Write `print \"Hello\"` and see results instantly."],
+            ["🔤 Clean Syntax", 'Write `print "Hello"` and see results instantly.'],
             ["🚀 In-Browser Execution", "No setup, no installs, just code."],
             ["📚 Built for Learning", "Perfect for CS students and beginners."],
             ["🧩 Fully Extendable", "Tweak syntax, add features, own it."],
@@ -124,6 +367,53 @@ export default function Home() {
           </h2>
           <p className="text-white/70 text-lg">— Tech Visionary & Innovator</p>
         </div>
+      </section>
+
+      {/* Programs Section */}
+      <section id="programs-section" className="bg-white py-20 px-6 text-center">
+        <h2 className="text-4xl font-bold mb-12">Sample Aura Programs</h2>
+        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          {programs.map((prog, i) => (
+            <div
+              key={i}
+              onClick={() => setSelectedProgram(i)}
+              className="border rounded-xl p-6 shadow hover:shadow-lg cursor-pointer transition text-left"
+            >
+              <h3 className="text-xl font-semibold mb-2">{prog.title}</h3>
+              <p className="text-sm text-gray-500">Click to view code & output</p>
+            </div>
+          ))}
+        </div>
+
+        {selectedProgram !== null && (
+  <div className="mt-12 max-w-3xl mx-auto text-left bg-gray-100 p-6 rounded-xl shadow-inner">
+    <h3 className="text-2xl font-bold mb-4">
+      {programs[selectedProgram].title}
+    </h3>
+    <p className="text-sm text-gray-500 mb-2">Aura Code:</p>
+    <pre className="bg-black text-green-400 p-4 rounded mb-4 whitespace-pre-wrap">
+      {programs[selectedProgram].code}
+    </pre>
+    <p className="text-sm text-gray-500 mb-2">Expected Output:</p>
+    <pre className="bg-gray-800 text-yellow-300 p-4 rounded whitespace-pre-wrap">
+      {programs[selectedProgram].output}
+    </pre>
+
+    <button
+      onClick={() => {
+        localStorage.setItem(
+          "selectedAuraCode",
+          programs[selectedProgram].code
+        );
+        router.push("/playground");
+      }}
+      className="mt-6 px-5 py-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition"
+    >
+      Run in Playground →
+    </button>
+  </div>
+)}
+
       </section>
 
       {/* CTA Section */}
