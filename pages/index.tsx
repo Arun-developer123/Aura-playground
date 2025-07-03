@@ -53,12 +53,15 @@ greet "Aura"`,
   },
   {
     title: "Function with Default Value",
-    code: `define welcome name "Guest"
+    code: `define welcome name
+  if name == null
+    name = "Guest"
+  end
   print "Welcome " + name
 end
 
-welcome
-welcome "Arun"`,
+welcome "Arun"
+welcome null`,
     output: `Welcome Guest\nWelcome Arun`,
   },
   {
@@ -83,10 +86,10 @@ end`,
   },
   {
     title: "String Concatenation",
-    code: `let first = "Arun"
-let last = "Both"
+    code: `let first = "Hello"
+let last = "Dear"
 print first + " " + last`,
-    output: `Arun Both`,
+    output: `Hello Dear`,
   },
   {
     title: "Class with Method",
@@ -106,19 +109,16 @@ p.greet`,
   },
   {
     title: "Multiple Method Calls",
-    code: `class Calc
-  define double x
-    return x * 2
-  end
-
-  define triple x
-    return x * 3
-  end
+    code: `define double x
+  print x * 2
 end
 
-let c = Calc()
-print c.double(4)
-print c.triple(3)`,
+define triple x
+  print x * 3
+end
+
+double(4)
+triple(3)`,
     output: `8\n9`,
   },
   {
@@ -182,55 +182,84 @@ c.show`,
     output: `2`,
   },
   {
-    title: "Check Even or Odd",
-    code: `let n = 7
-if n % 2 == 0
-  print "Even"
-else
-  print "Odd"
-end`,
-    output: `Odd`,
-  },
-  {
-    title: "Simple Calculator",
-    code: `define calc a b op
-  if op == "+"
-    return a + b
-  else
-    return a - b
+    title: "Student Grade System",
+    code: `class Student
+  init name marks
+    this.name = name
+    this.marks = marks
+  end
+
+  define grade
+    if this.marks >= 90
+      print "A"
+    else if this.marks >= 75
+      print "B"
+    else
+      print "C"
+    end
   end
 end
 
-print calc(10, 4, "+")
-print calc(10, 4, "-")`,
-    output: `14\n6`,
+let s = Student("Arun", 88)
+s.grade()`,
+    output: `B`,
   },
   {
-    title: "Ask Name & Greet with Function",
-    code: `define greet name
-  print "Namaste " + name
+    title: "Bank Object Simulation",
+    code: `class Bank
+  init balance
+    this.balance = balance
+  end
+
+  define deposit amount
+    this.balance = this.balance + amount
+  end
+
+  define display
+    print this.balance
+  end
 end
 
-let user = ask "Enter name:"
-greet user`,
-    output: `Namaste <user input>`,
+let b = Bank(1000)
+b.deposit(500)
+b.display()`,
+    output: `1500`,
   },
   {
-    title: "Fibonacci First 5 Numbers",
-    code: `let a = 0
-let b = 1
-let count = 5
+    title: "Quiz Object Simulation",
+    code: `class Quiz
+  init
+    this.question = ""
+    this.answer = ""
+  end
 
-while count > 0
-  print a
-  let temp = a + b
-  let a = b
-  let b = temp
-  let count = count - 1
-end`,
-    output: `0\n1\n1\n2\n3`,
-  },
+  define setQuestion q
+    this.question = q
+  end
+
+  define setAnswer a
+    this.answer = a
+  end
+
+  define run
+    print this.question
+    let user = ask "Answer: "
+    if user == this.answer
+      print "Correct!"
+    else
+      print "Wrong!"
+    end
+  end
+end
+
+let q = Quiz()
+q.setQuestion("2 + 2?")
+q.setAnswer("4")
+q.run()`,
+    output: `Correct! or Wrong! based on input`,
+  }
 ];
+
 
 
 export default function Home() {
@@ -240,46 +269,56 @@ export default function Home() {
   return (
     <div className="bg-white text-gray-900">
       {/* Hero Section */}
-      <section
-        className="relative min-h-screen flex flex-col items-center justify-center text-center text-white px-6 overflow-hidden bg-cover bg-center"
-        style={{
-          backgroundImage:
-            "url('https://images.unsplash.com/photo-1581093588401-09b2a6c28a94?auto=format&fit=crop&w=1600&q=80')",
-        }}
-      >
-        <div className="absolute inset-0 bg-black bg-opacity-60"></div>
+      <section className="relative min-h-screen flex flex-col items-center justify-center text-center text-white px-6 overflow-hidden bg-black">
 
-        <motion.div
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="relative z-10"
-        >
-          <h1 className="text-5xl md:text-6xl font-extrabold drop-shadow-md">
-            Welcome to Aura
-          </h1>
-          <p className="mt-6 text-lg md:text-xl max-w-xl mx-auto text-white/90">
-            The most intuitive programming playground – run, learn, and innovate in-browser.
-          </p>
-          <button
-            onClick={() => router.push("/playground")}
-            className="mt-8 px-6 py-3 bg-white text-gray-800 font-medium rounded-full hover:bg-gray-200 transition"
-          >
-            Try Aura Now →
-          </button>
+  {/* ✅ Background logo image */}  
+  <div className="absolute inset-0 z-0">
+    <Image
+  src="/logo.png"
+  alt="Aura Logo"
+  width={800}
+  height={800}
+  className="absolute z-0 pointer-events-none object-contain left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+  style={{ opacity: 0.45 }}
+/>
+  </div>
 
-          {/* View Programs Button */}
-          <button
-            onClick={() => {
-              const section = document.getElementById("programs-section");
-              section?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="mt-4 px-5 py-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition"
-          >
-            View Programs →
-          </button>
-        </motion.div>
-      </section>
+
+
+  {/* ✅ Foreground text content */}
+  <motion.div
+    initial={{ opacity: 0, y: -30 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.6 }}
+    className="relative z-20"
+  >
+    <h1 className="text-5xl md:text-6xl font-extrabold drop-shadow-md">
+      Welcome to Aura
+    </h1>
+    <p className="mt-6 text-lg md:text-xl max-w-xl mx-auto text-white/90">
+      The most intuitive programming playground – run, learn, and innovate in-browser.
+    </p>
+    <button
+      onClick={() => router.push("/playground")}
+      className="mt-8 px-6 py-3 bg-white text-gray-800 font-medium rounded-full hover:bg-gray-200 transition"
+    >
+      Try Aura Now →
+    </button>
+
+    <button
+      onClick={() => {
+        const section = document.getElementById("programs-section");
+        section?.scrollIntoView({ behavior: "smooth" });
+      }}
+      className="mt-4 px-5 py-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition"
+    >
+      View Programs →
+    </button>
+  </motion.div>
+</section>
+
+
+
 
       {/* About Section */}
       <section className="py-20 px-6 max-w-6xl mx-auto grid md:grid-cols-2 gap-10 items-center">

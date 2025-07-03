@@ -158,7 +158,7 @@ while (true) {
       };
     }
 
-    throw new SyntaxError(`Unexpected token '${token.value}' at position ${current}`);
+    throw new SyntaxError(`Unexpected token '${keyword}' inside class '${name}'`);
   }
 
   function parseStatement() {
